@@ -2,7 +2,11 @@
 
 ## Try a circuit
 
-Open [CircuitCraft.html](../demo/CircuitCraft.html) locally in a browser. Switch high-pass and low-pass, choose a frequency from 1 Hz to 1 MHz and press **Optimize R and C**. The graph uses the ideal unloaded first-order transfer function. Download the project and run an AC sweep in CircuitCraft to check it with ngspice.
+Download [CircuitCraft.html](../web/CircuitCraft.html) and open it locally. The web editor runs offline and needs no server. Choose **New**, add parts and click two pins to join their nets. Ground one pin. Move components by dragging and use the inspector to edit values, reconnect individual pins or rotate a symbol. Matching net labels define connectivity. Wire crossings do not create junctions.
+
+The browser uses modified nodal analysis for up to 32 ideal resistors, capacitors, inductors and independent current and voltage sources. Choose a node to plot or export all node voltages as CSV. AC plots are in dBV relative to 1 V. Step analysis applies the DC values from zero initial energy and uses 600 backward Euler steps. Check the time resolution against the fastest circuit time constant. Use desktop ngspice for nonlinear devices, arbitrary waveforms and more detailed verification.
+
+**Open** reads a flat linear .cforge schematic or a SPICE deck with a title line and supported two-terminal elements. Only DC and AC amplitudes transfer. Desktop pulse timing, hierarchical sheets, custom SPICE, notes, custom footprints and PCB routing do not round-trip. Keep the original desktop file. **Save .cforge** writes a new labelled schematic with generic footprints. Download a copy before clearing browser storage. The browser tries to restore the most recent local edit on reload.
 
 For the other features, build this branch with stable Rust. The 0.3.1 release predates these changes.
 
@@ -11,13 +15,13 @@ cargo build --locked --workspace
 cargo run --locked -p circuitcraft
 ```
 
-Open **Design assistant · AI** in the left panel. Offline mode recognizes English and Italian keywords. Include units on each target. Only these templates and constraints are interpreted. Additional requirements in prose may be ignored.
+Open **Design assistant · AI** in the left panel. Offline mode recognizes English keywords. Include units on each target. Only these templates and constraints are interpreted. Additional requirements in prose may be ignored.
 
 | Prompt | What is optimized | Verification |
 | --- | --- | --- |
-| filtro passa basso 1 kHz | Minimum relative cutoff error | Interpolated AC crossing at 1/√2 |
+| low-pass filter at 1 kHz | Minimum relative cutoff error | Interpolated AC crossing at 1/√2 |
 | high-pass 500 Hz | Same search with R and C exchanged | AC crossing |
-| partitore da 5 V a 3,3 V | Minimum output voltage error without a load | DC operating point |
+| divider from 5 V to 3.3 V | Minimum output voltage error without a load | DC operating point |
 | half-wave rectifier | Fixed 50 Hz teaching example | Peak transient VOUT |
 
 The RC search tests 1,728 E12 pairs from 1 kΩ to 82 kΩ and 100 pF to 82 µF. Divider resistors range from 1 kΩ to 820 kΩ. These are nominal results. Check the displayed error, loading, ratings and tolerance before using any design. The selected engine runs in the background. If unavailable, the preview marks the result unverified.
@@ -70,4 +74,4 @@ Select a schematic component and use **Import KiCad pads** or **Export selected 
 
 ## Checks
 
-Run `cargo test --workspace --locked` with curl installed. The model adapter test uses a loopback mock. For a live engine check, run the four prompts above via the CLI or MCP and inspect the reported VOUT or cutoff. The demo needs no server or build step.
+Run `cargo test --workspace --locked` with curl installed. The model adapter test uses a loopback mock. For a live engine check, run the four prompts above via the CLI or MCP and inspect the reported VOUT or cutoff. For browser interoperability tests, install Python Playwright and Chromium, build the debug CLI and run `python scripts/test_web.py`. Set `CIRCUITCRAFT_CLI` or `CHROMIUM` to override the executable paths. The test compares four example circuits against ngspice and exercises manual wiring, editing, export, import and reload.
