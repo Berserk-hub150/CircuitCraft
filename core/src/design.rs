@@ -49,16 +49,10 @@ fn quantity(text: &str, unit: &str) -> Result<Vec<f64>, String> {
 
 pub fn design(prompt: &str) -> Result<Sheet, String> {
     let p = prompt.to_lowercase().replace(['-', '‐', '‑'], " ");
-    let low = p.contains("low pass")
-        || p.contains("lowpass")
-        || p.contains("passa basso")
-        || p.contains("passabasso");
-    let high = p.contains("high pass")
-        || p.contains("highpass")
-        || p.contains("passa alto")
-        || p.contains("passaalto");
-    let divider = p.contains("divider") || p.contains("partitore");
-    let rect = p.contains("rectifier") || p.contains("raddrizzatore");
+    let low = p.contains("low pass") || p.contains("lowpass");
+    let high = p.contains("high pass") || p.contains("highpass");
+    let divider = p.contains("divider");
+    let rect = p.contains("rectifier");
     if [low, high, divider, rect]
         .into_iter()
         .filter(|x| *x)
@@ -68,7 +62,7 @@ pub fn design(prompt: &str) -> Result<Sheet, String> {
         return Err("Choose one: RC low-pass 1 kHz, RC high-pass 2 kHz, divider 5 V to 3.3 V, half-wave rectifier.".into());
     }
     if rect {
-        if p.contains("bridge") || p.contains("ponte") || p.contains("full") {
+        if p.contains("bridge") || p.contains("full") {
             return Err("Only half-wave rectification is supported".into());
         }
         return Ok(Sheet::rectifier());
@@ -232,9 +226,9 @@ mod tests {
     #[test]
     fn designs() {
         for p in [
-            "filtro passa-basso da 1 kHz",
+            "design a low-pass filter at 1 kHz",
             "high pass 2.5kHz",
-            "partitore da 5V a 3,3 V",
+            "divider from 5V to 3.3 V",
             "half-wave rectifier",
         ] {
             let s = design(p).unwrap();
@@ -242,7 +236,7 @@ mod tests {
             Sheet::from_json(&s.to_json().unwrap()).unwrap();
         }
         assert_eq!(
-            design("passa alto 1 kHz").unwrap().components[1].kind,
+            design("high-pass 1 kHz").unwrap().components[1].kind,
             Kind::Capacitor
         );
         for p in [

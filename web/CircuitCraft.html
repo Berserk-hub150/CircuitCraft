@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CircuitCraft · Schematic editor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0a1119;
+        color: #e5edf6;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        --mint: #53e0b7;
+        --line: #283746;
+        --muted: #9bacbe;
+        --dark: #101b27;
+      }
+      header,
+      .flex,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 14px 22px;
+        background: #101b27;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        margin-right: 18px;
+      }
+      .brand i {
+        font-style: normal;
+        color: var(--mint);
+      }
+      #title {
+        font-weight: 550;
+        flex: 1;
+        min-width: 120px;
+        max-width: 320px;
+      }
+      button,
+      input,
+      select {
+        border: 1px solid #35495e;
+        border-radius: 6px;
+        padding: 8px 11px;
+        background: #172534;
+        color: inherit;
+        font: inherit;
+        min-width: 0;
+      }
+      input,
+      select {
+        background: #0b141f;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 550;
+      }
+      button:hover,
+      button[aria-pressed="true"] {
+        border-color: var(--mint);
+        color: var(--mint);
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      .primary,
+      .primary:hover {
+        color: #08241b;
+        background: var(--mint);
+        border-color: var(--mint);
+      }
+      .danger {
+        color: #ff9f9c;
+      }
+      main {
+        max-width: 1660px;
+        margin: auto;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 198px minmax(0, 1fr) 235px;
+        gap: 12px;
+      }
+      section,
+      aside {
+        border-radius: 11px;
+        background: var(--dark);
+        border: 1px solid var(--line);
+        min-width: 0;
+        overflow: hidden;
+      }
+      aside,
+      .pad {
+        padding: 15px;
+      }
+      aside button,
+      aside select,
+      aside input {
+        width: 100%;
+        margin-bottom: 7px;
+      }
+      h2 {
+        font-size: 14px;
+        font-weight: 650;
+        margin: 0;
+      }
+      h3 {
+        font: 600 11px monospace;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      label,
+      small,
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      label {
+        display: block;
+        margin: 7px 0 4px;
+      }
+      small {
+        line-height: 1.5;
+        display: block;
+      }
+      .spacer {
+        flex: 1;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 16px 0;
+      }
+      #parts button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        background: transparent;
+      }
+      #parts b {
+        color: var(--mint);
+        font: 600 16px monospace;
+        min-width: 17px;
+      }
+      #parts button:hover {
+        background: #16322e;
+      }
+      #sheetbar {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .work {
+        display: flex;
+        flex-direction: column;
+        background: #0b141e;
+      }
+      #sheet {
+        flex: 1;
+        width: 100%;
+        min-height: 320px;
+        background: radial-gradient(#253645 1px, transparent 1px) 0 0/19px 19px;
+        touch-action: none;
+        user-select: none;
+      }
+      #sheet text {
+        font: 14px monospace;
+        fill: #dce7f1;
+      }
+      #sheet .net {
+        fill: #63e2c1;
+        font-size: 12px;
+      }
+      #sheet .device {
+        cursor: grab;
+      }
+      #sheet .pin {
+        cursor: crosshair;
+        stroke-width: 2;
+        stroke: #58e5bd;
+        fill: #0a151d;
+      }
+      #sheet .pin:hover,
+      #sheet .active {
+        fill: #ffd180;
+        stroke: #ffd180;
+      }
+      #notice {
+        padding: 9px 14px;
+        min-height: 39px;
+        border-top: 1px solid var(--line);
+        color: #85e6ca;
+        font-size: 13px;
+      }
+      #notice.bad {
+        color: #ffac98;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .result {
+        display: grid;
+        grid-template-columns: 214px minmax(0, 1fr);
+        gap: 18px;
+      }
+      #plot {
+        width: 100%;
+        display: block;
+        max-height: 270px;
+        min-height: 160px;
+      }
+      #plot text {
+        fill: #adbece;
+        font: 13px monospace;
+      }
+      #controls input {
+        width: 100%;
+      }
+      #controls button {
+        width: 100%;
+        margin-top: 12px;
+      }
+      #controls select {
+        width: 100%;
+      }
+      #values {
+        max-height: 215px;
+        overflow: auto;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      }
+      #values div {
+        background: #0b151f;
+        border: 1px solid #334456;
+        padding: 14px;
+        border-radius: 8px;
+        font: 17px monospace;
+        color: #69e6c6;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .compact button {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+      #summary {
+        font: 13px monospace;
+        color: #6ce4c5;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        max-width: 1660px;
+        margin: auto;
+        padding: 0 18px 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      @media (max-width: 1000px) {
+        main {
+          grid-template-columns: minmax(0, 1fr) 205px;
+        }
+        .library {
+          grid-column: 1/-1;
+        }
+        .library,
+        #parts {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .library :is(button, input, select) {
+          width: auto;
+          margin: 0;
+        }
+        .library h3,
+        .library hr,
+        .library label {
+          display: none;
+        }
+        .library #goal {
+          width: 98px;
+        }
+      }
+      @media (max-width: 700px) {
+        main {
+          grid-template-columns: 100%;
+          padding: 8px;
+        }
+        .result {
+          grid-template-columns: 100%;
+        }
+        header {
+          padding: 10px;
+        }
+        #sheet {
+          min-height: 255px;
+        }
+        .library button {
+          font-size: 12px;
+          padding: 7px;
+        }
+        .pad,
+        aside {
+          padding: 11px;
+        }
+        #plot {
+          min-height: 105px;
+        }
+        #inspector {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+        #inspector h3,
+        #inspector small,
+        #inspector .flex {
+          grid-column: 1/-1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b class="brand"><i>ϟ</i> CircuitCraft</b
+      ><input id="title" maxlength="70" aria-label="Project name" /><span class="spacer"></span>
+      <button id="new">New</button
+      ><button id="open" title="Open .cforge or a linear SPICE .cir file">Open</button
+      ><input id="file" type="file" accept=".cforge,.json,.cir,.sp" hidden />
+      <button id="save" class="primary">Save .cforge</button><button id="spice">SPICE</button
+      ><button id="bom">BOM</button>
+    </header>
+    <main>
+      <aside class="library">
+        <h3>ADD COMPONENT</h3>
+        <div id="parts"></div>
+        <hr />
+        <h3>DESIGN TOOLS</h3>
+        <select id="template" aria-label="Starting circuit">
+          <option value="low">RC low-pass</option>
+          <option value="high">RC high-pass</option>
+          <option value="divider">Voltage divider</option>
+          <option value="rlc">RLC band-pass</option>
+        </select>
+        <label for="goal">RC target · Hz</label
+        ><input id="goal" type="number" min="1" max="1000000" value="1000" aria-label="RC target in Hz" />
+        <button id="build">Load circuit</button><button id="optimize">Optimize RC</button>
+        <small>Load a starting circuit or add parts to your own design.</small>
+      </aside>
+      <section class="work">
+        <div id="sheetbar" class="flex compact">
+          <h2>Schematic</h2>
+          <small id="count"></small><span class="spacer"></span><button id="undo">Undo</button
+          ><button id="redo">Redo</button><button id="minus" aria-label="Zoom out">−</button
+          ><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit</button>
+        </div>
+        <svg id="sheet" xmlns="http://www.w3.org/2000/svg" aria-label="Circuit schematic"></svg>
+        <div id="notice" role="status" aria-live="polite"></div>
+      </section>
+      <aside>
+        <div id="inspector"></div>
+        <hr />
+        <small
+          >Drag the grid to pan or a part to move it. Click two pins to join their nets. Click one pin, then
+          Ground to connect it to 0. Edit a net name to reconnect one pin.</small
+        ><br /><button id="ground">Ground pin</button><button id="cancel">Cancel connection</button>
+      </aside>
+      <section class="wide pad result">
+        <div id="controls">
+          <h3>SIMULATION</h3>
+          <select id="mode" aria-label="Analysis">
+            <option value="ac">AC sweep</option>
+            <option value="dc">DC operating point</option>
+            <option value="step">Step response</option>
+          </select>
+          <div id="freq">
+            <label for="start">Start · Hz</label
+            ><input id="start" type="number" value="1" min="0.000001" /><label for="stop">Stop · Hz</label
+            ><input id="stop" type="number" value="100000" />
+          </div>
+          <div id="time" hidden>
+            <label for="duration">Duration · ms</label><input id="duration" type="number" value="2" />
+          </div>
+          <button id="run" class="primary">Run analysis</button>
+        </div>
+        <div>
+          <div class="flex compact">
+            <h2 id="heading">Node voltages</h2>
+            <select id="probe" aria-label="Output node"></select
+            ><span class="spacer"></span><button id="csv">Export CSV</button>
+          </div>
+          <div id="values"></div>
+          <svg id="plot" viewBox="0 0 900 222" aria-label="Simulation results"></svg>
+          <div id="summary"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      Local linear solver · Modified nodal analysis · Ideal components · Up to 32 parts. SPICE suffixes use m
+      for milli and meg for mega. AC sources have zero phase. Step analysis starts with zero stored energy.
+    </footer>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const types = { R: "Resistor", C: "Capacitor", L: "Inductor", V: "Voltage", I: "Current" };
+      const defaults = { R: "1k", C: "100n", L: "10m", V: "5", I: "1m" };
+      const format = (n) => Number(n.toPrecision(5)).toString();
+      const copy = (x) => JSON.parse(JSON.stringify(x));
+      function check(ok, msg) {
+        if (!ok) throw Error(msg);
+      }
+      function value(s) {
+        const m = String(s)
+          .trim()
+          .match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(meg|[tgkmunpf])?$/i);
+        check(m, "Invalid SPICE value: " + s);
+        const n =
+          Number(m[1]) *
+          ({ t: 1e12, g: 1e9, meg: 1e6, k: 1e3, m: 1e-3, u: 1e-6, n: 1e-9, p: 1e-12, f: 1e-15 }[
+            m[2]?.toLowerCase()
+          ] ?? 1);
+        check(Number.isFinite(n), "Non-finite value");
+        return n;
+      }
+      const source = (c) => c.type === "V" || c.type === "I";
+      function validate(s) {
+        check(
+          s &&
+            typeof s.title === "string" &&
+            !/[\r\n]/.test(s.title) &&
+            s.title.length <= 100 &&
+            Array.isArray(s.parts) &&
+            s.parts.length <= 32,
+          "Invalid project or too many components",
+        );
+        const refs = new Set();
+        for (const c of s.parts) {
+          check(
+            typeof c.type === "string" &&
+              Object.hasOwn(types, c.type) &&
+              typeof c.ref === "string" &&
+              /^[RCLVI][A-Za-z0-9_]{1,30}$/.test(c.ref) &&
+              c.ref[0] === c.type &&
+              !refs.has(c.ref.toUpperCase()),
+            "Invalid or duplicate component reference",
+          );
+          refs.add(c.ref.toUpperCase());
+          check(
+            [c.a, c.b].every((v) => typeof v === "string" && /^[A-Z0-9_]{1,32}$/.test(v) && v !== "GND"),
+            "Net names use A-Z, digits and underscore. Use 0 for ground.",
+          );
+          check(
+            Number.isInteger(c.x) &&
+              Number.isInteger(c.y) &&
+              Math.abs(c.x) < 1e5 &&
+              Math.abs(c.y) < 1e5 &&
+              [0, 1, 2, 3].includes(c.rot),
+            "Invalid position",
+          );
+          check(
+            typeof c.val === "string" && c.val.length < 40 && typeof c.ac === "string" && c.ac.length < 40,
+            "Invalid part values",
+          );
+          check(source(c) || value(c.val) > 0, "Passive values must be positive");
+          value(c.val);
+          value(c.ac);
+        }
+        return s;
+      }
+      const part = (ref, val, a, b, x, y, rot = 0, ac = "0") => ({
+        ref,
+        type: ref[0],
+        val,
+        a,
+        b,
+        x,
+        y,
+        rot,
+        ac,
+      });
+      const nodes = (s) => [...new Set(s.parts.flatMap((c) => [c.a, c.b]))].filter((n) => n !== "0");
+      function pairs(target) {
+        check(
+          Number.isFinite(target) && target >= 1 && target <= 1e6,
+          "RC cutoff must be between 1 Hz and 1 MHz",
+        );
+        const e = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+        let best = Infinity,
+          rc;
+        for (let i = 3; i < 5; i++)
+          for (let r of e)
+            for (let j = -10; j <= -5; j++)
+              for (let c of e) {
+                let err = Math.abs(1 / (2 * Math.PI * r * c * 10 ** (i + j) * target) - 1);
+                if (err < best) {
+                  best = err;
+                  rc = [
+                    String(Math.round(r * 10 ** i)),
+                    Number((c * 10 ** j).toPrecision(4)).toExponential(),
+                  ];
+                }
+              }
+        return rc;
+      }
+      function template(kind, target) {
+        const v = part("V1", "5", "VIN", "0", 0, 4, 0, "1");
+        if (kind === "divider")
+          return {
+            title: "Voltage divider",
+            parts: [v, part("R1", "10k", "VIN", "VOUT", 7, 0), part("R2", "10k", "VOUT", "0", 14, 4, 1)],
+          };
+        if (kind === "rlc")
+          return {
+            title: "RLC band-pass",
+            parts: [
+              v,
+              part("L1", "10m", "VIN", "MID", 5, 0),
+              part("C1", "100n", "MID", "VOUT", 13, 0),
+              part("R1", "100", "VOUT", "0", 18, 4, 1),
+            ],
+          };
+        const [r, c] = pairs(target),
+          low = kind === "low";
+        return {
+          title: low ? "RC low-pass" : "RC high-pass",
+          parts: [
+            v,
+            part(low ? "R1" : "C1", low ? r : c, "VIN", "VOUT", 7, 0),
+            part(low ? "C1" : "R1", low ? c : r, "VOUT", "0", 14, 4, 1),
+          ],
+        };
+      }
+      // Modified nodal analysis. Inductor currents are branch unknowns even at DC.
+      function solve(s, mode, f = 0, dt = 0, prev = null) {
+        const names = nodes(s),
+          idx = new Map(names.map((n, i) => [n, i]));
+        const branches = s.parts.filter((c) => c.type === "V" || c.type === "L");
+        const n = names.length + branches.length,
+          size = mode === "ac" ? 2 * n : n;
+        const m = Array.from({ length: size }, () => new Float64Array(size + 1));
+        const stamp = (i, j, r, q = 0) => {
+          if (i === undefined || j === undefined) return;
+          m[i][j] += r;
+          if (mode === "ac") {
+            m[i + n][j + n] += r;
+            m[i][j + n] -= q;
+            m[i + n][j] += q;
+          }
+        };
+        const rhs = (i, x) => {
+          if (i !== undefined) m[i][size] += x;
+        };
+        const last = (i) => prev?.[i] ?? 0;
+        let branch = names.length;
+        for (const c of s.parts) {
+          const a = idx.get(c.a),
+            b = idx.get(c.b),
+            v = value(c.val),
+            w = 2 * Math.PI * f;
+          const drive = mode === "ac" ? value(c.ac) : v;
+          if (c.type === "V" || c.type === "L") {
+            const k = branch++;
+            stamp(a, k, 1);
+            stamp(b, k, -1);
+            stamp(k, a, 1);
+            stamp(k, b, -1);
+            if (c.type === "V") rhs(k, drive);
+            else if (mode === "ac") stamp(k, k, 0, -w * v);
+            else if (mode === "step") {
+              stamp(k, k, -v / dt);
+              rhs(k, (-v / dt) * last(k));
+            }
+          } else if (c.type === "I") {
+            rhs(a, -drive);
+            rhs(b, drive);
+          } else {
+            let g = c.type === "R" ? 1 / v : 0,
+              q = 0;
+            if (c.type === "C" && mode === "ac") q = w * v;
+            if (c.type === "C" && mode === "step") {
+              g = v / dt;
+              const hist = g * (last(a) - last(b));
+              rhs(a, hist);
+              rhs(b, -hist);
+            }
+            stamp(a, a, g, q);
+            stamp(b, b, g, q);
+            stamp(a, b, -g, -q);
+            stamp(b, a, -g, -q);
+          }
+        }
+        for (let i = 0; i < size; i++) {
+          let pivot = i;
+          for (let j = i + 1; j < size; j++) if (Math.abs(m[j][i]) > Math.abs(m[pivot][i])) pivot = j;
+          [m[i], m[pivot]] = [m[pivot], m[i]];
+          const d = m[i][i];
+          check(
+            Math.abs(d) > 1e-18,
+            "Singular circuit. Check floating nets, DC paths and ideal source loops.",
+          );
+          for (let j = i; j <= size; j++) m[i][j] /= d;
+          for (let j = 0; j < size; j++) {
+            const k = m[j][i];
+            if (j === i || !k) continue;
+            for (let h = i; h <= size; h++) m[j][h] -= k * m[i][h];
+          }
+        }
+        const x = m.map((row) => row[size]);
+        check(x.every(Number.isFinite), "Unstable result. Check values and units.");
+        return { x, n };
+      }
+      function analysis(s, mode, start, stop, ms) {
+        validate(s);
+        check(s.parts.length && s.parts.some(source), "Add a voltage or current source.");
+        check(
+          s.parts.some((c) => c.a === "0" || c.b === "0"),
+          "Connect a pin to ground (0).",
+        );
+        check(
+          s.parts.every((c) => c.a !== c.b),
+          "Both pins of a component share one net. Check for a short.",
+        );
+        const names = nodes(s);
+        let rows = [];
+        if (mode === "dc") rows = [[0, ...solve(s, mode).x.slice(0, names.length)]];
+        if (mode === "ac") {
+          check(
+            start >= 1e-6 && stop > start && stop <= 1e12,
+            "Use increasing frequencies from 1 µHz to 1 THz.",
+          );
+          check(
+            s.parts.some((c) => source(c) && value(c.ac) !== 0),
+            "Set a nonzero AC amplitude on a source.",
+          );
+          for (let i = 0; i <= 300; i++) {
+            const f = start * (stop / start) ** (i / 300),
+              { x, n } = solve(s, mode, f);
+            rows.push([
+              f,
+              ...names.map((_, j) => 20 * Math.log10(Math.max(1e-15, Math.hypot(x[j], x[j + n])))),
+            ]);
+          }
+        }
+        if (mode === "step") {
+          check(ms > 0 && ms <= 1e6, "Duration must be between zero and 1,000,000 ms.");
+          let prev = null;
+          for (let i = 1; i <= 600; i++) {
+            prev = solve(s, mode, 0, ms / 600000, prev).x;
+            rows.push([(i * ms) / 600, ...prev.slice(0, names.length)]);
+          }
+        }
+        return { names, rows, mode };
+      }
+      // Convert between labelled two-terminal parts and the desktop grid.
+      function pin(c, end) {
+        let x = 0,
+          y = end === "a" ? -2 : 2;
+        if (!source(c)) [x, y] = [y, 0];
+        for (let i = 0; i < c.rot; i++) [x, y] = [-y, x];
+        return { x: c.x + x, y: c.y + y };
+      }
+      function netlist(s) {
+        validate(s);
+        return [
+          "CircuitCraft linear circuit",
+          ...s.parts.map((c) =>
+            [c.ref, c.a, c.b, source(c) ? "DC " + c.val + " AC " + c.ac : c.val].join(" "),
+          ),
+          ".end",
+          "",
+        ].join("\n");
+      }
+      function exportProject(s) {
+        validate(s);
+        let id = 1;
+        const labels = [],
+          grounds = [],
+          footprints = [],
+          used = new Map();
+        const components = s.parts.map((c, i) => {
+          const k = id++;
+          for (const end of ["a", "b"]) {
+            const at = pin(c, end),
+              key = at.x + "," + at.y;
+            check(
+              !used.has(key) || used.get(key) === c[end],
+              "Move overlapping pins on different nets before saving.",
+            );
+            used.set(key, c[end]);
+            if (c[end] === "0") grounds.push(at);
+            else labels.push({ id: id++, name: c[end], at });
+          }
+          footprints.push({
+            component_id: k,
+            reference: c.ref,
+            style: "THT-2-5.08",
+            at: { x: 12 + 12 * (i % 5), y: 12 + 12 * Math.floor(i / 5) },
+            rotation: 0,
+            nets: [c.a, c.b],
+            custom_pads: [],
+          });
+          return {
+            id: k,
+            kind: types[c.type],
+            reference: c.ref,
+            value: source(c) ? "DC " + c.val + " AC " + c.ac : c.val,
+            at: { x: c.x, y: c.y },
+            rotation: c.rot,
+            params: "",
+            footprint: "THT-2-5.08",
+            custom_pads: [],
+          };
+        });
+        return {
+          format_version: 2,
+          title: s.title,
+          components,
+          wires: [],
+          grounds,
+          junctions: [],
+          labels,
+          spice_models: "",
+          raw_netlist: "",
+          raw_mode: false,
+          include_directory: "",
+          children: [],
+          notes:
+            "CircuitCraft web schematic. Nets use matching labels. Check footprints and route in the desktop editor.",
+          board: {
+            width: 80,
+            height: Math.max(60, 12 + 12 * Math.ceil(components.length / 5)),
+            clearance: 0.25,
+            edge_clearance: 0.5,
+            min_track: 0.2,
+            thickness: 1.6,
+            footprints,
+            tracks: [],
+            vias: [],
+          },
+          next_id: id,
+        };
+      }
+      // Read only passive components and independent DC/AC sources. Never run directives.
+      function importSpice(text) {
+        const lines = text.trim().split(/\r?\n/);
+        const parts = [];
+        const title = lines.shift().trim().slice(0, 100);
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t || t.startsWith("*")) continue;
+          if (/^\.end$/i.test(t)) break;
+          const [ref, a, b, ...params] = t.split(/\s+/);
+          check(
+            ref && a && b && params.length && !ref.startsWith("."),
+            "Expected a two-terminal part. SPICE directives are unsupported.",
+          );
+          const pos = parts.length;
+          const spec = params.join(" ").match(/^(?:DC\s+)?(\S+)(?:\s+AC\s+(\S+))?$/i);
+          check(
+            spec && (/^[vi]/i.test(ref) || params.length === 1),
+            "Use R, L, C or independent DC and AC sources.",
+          );
+          const node = (n) => (n.toUpperCase() === "GND" ? "0" : n.toUpperCase());
+          parts.push(
+            part(
+              ref.toUpperCase(),
+              spec[1],
+              node(a),
+              node(b),
+              (pos % 4) * 8,
+              Math.floor(pos / 4) * 8,
+              0,
+              spec[2] || "0",
+            ),
+          );
+        }
+        check(parts.length, "No supported SPICE parts found.");
+        return validate({ title, parts });
+      }
+      function importProject(s) {
+        check(
+          [1, 2].includes(s.format_version) &&
+            !s.raw_mode &&
+            !s.raw_netlist &&
+            !s.spice_models &&
+            !s.children?.length &&
+            s.components.length <= 32,
+          "Open a flat linear .cforge schematic without custom SPICE.",
+        );
+        const points = new Map(),
+          parent = new Map();
+        function key(p) {
+          check(Number.isInteger(p.x) && Number.isInteger(p.y), "Invalid schematic coordinate");
+          const k = p.x + "," + p.y;
+          if (!points.has(k)) {
+            points.set(k, p);
+            parent.set(k, k);
+          }
+          return k;
+        }
+        function root(k) {
+          while (parent.get(k) !== k) k = parent.get(k);
+          return k;
+        }
+        function join(a, b) {
+          parent.set(root(a), root(b));
+        }
+        const parts = s.components.map((v) => {
+          const t = Object.keys(types).find((k) => types[k] === v.kind);
+          check(
+            t && v.reference[0] === t && !v.params && !v.custom_pads?.length,
+            "Unsupported part, parameters or custom pads. Open in the desktop editor.",
+          );
+          let val = v.value.trim().replace(/\s+PULSE\([^()]*\)$/i, ""),
+            ac = "0";
+          if (t === "V" || t === "I") {
+            const spec = val.match(/^(?:DC\s+)?(\S+)(?:\s+AC\s+(\S+))?$/i);
+            check(spec, "Only DC and AC source values can be imported.");
+            val = spec[1];
+            ac = spec[2] || "0";
+          }
+          const c = part(v.reference, val, "", "", v.at.x, v.at.y, v.rotation, ac);
+          check([0, 1, 2, 3].includes(c.rot), "Invalid component rotation");
+          c.a = key(pin(c, "a"));
+          c.b = key(pin(c, "b"));
+          return c;
+        });
+        const tags = [...s.labels, ...s.grounds.map((at) => ({ at, name: "0" }))];
+        tags.forEach((t) => key(t.at));
+        s.junctions.forEach(key);
+        const segments = [];
+        for (const wire of s.wires) {
+          wire.points.forEach(key);
+          for (let i = 1; i < wire.points.length; i++) segments.push([wire.points[i - 1], wire.points[i]]);
+        }
+        check(points.size <= 1500 && segments.length <= 1000, "Schematic too large");
+        for (const [a, b] of segments) {
+          check(a.x === b.x || a.y === b.y, "Diagonal wire");
+          for (const [k, p] of points)
+            if ((p.x - a.x) * (p.x - b.x) <= 0 && (p.y - a.y) * (p.y - b.y) <= 0) join(key(a), k);
+        }
+        const names = new Map();
+        for (const t of tags) {
+          let name = t.name.toUpperCase();
+          if (name === "GND") name = "0";
+          const k = root(key(t.at));
+          check(!names.has(k) || names.get(k) === name, "Conflicting net names");
+          names.set(k, name);
+        }
+        let next = 1;
+        for (const c of parts)
+          for (const e of ["a", "b"]) {
+            const k = root(c[e]);
+            if (!names.has(k)) {
+              while ([...names.values()].includes("N" + next)) next++;
+              names.set(k, "N" + next++);
+            }
+            c[e] = names.get(k);
+          }
+        return validate({ title: s.title, parts });
+      }
+      const storageKey = "circuitcraft.schematic.v1";
+      let project = template("low", 1000),
+        selection = 1,
+        wire = null,
+        drag = null,
+        rect,
+        results = null;
+      let undo = [],
+        redo = [];
+      function notice(message, bad = false) {
+        $("notice").textContent = message;
+        $("notice").className = bad ? "bad" : "";
+      }
+      function safe(fn) {
+        try {
+          fn();
+        } catch (e) {
+          notice(e.message, true);
+        }
+      }
+      function snap() {
+        return copy(project);
+      }
+      function persist() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(project));
+        } catch {
+          notice("Local storage unavailable. Download your project to keep changes.", true);
+        }
+      }
+      function edit(fn, message = "Changed. Run analysis again.", fit = true) {
+        const s = snap();
+        fn(s);
+        validate(s);
+        undo.push(project);
+        if (undo.length > 100) undo.shift();
+        redo = [];
+        project = s;
+        reset(message, fit);
+      }
+      function reset(message, fit = true) {
+        wire = null;
+        drag = null;
+        results = null;
+        if (!project.parts[selection]) selection = project.parts.length ? 0 : -1;
+        $("title").value = project.title;
+        $("undo").disabled = !undo.length;
+        $("redo").disabled = !redo.length;
+        $("count").textContent = project.parts.length + " parts · " + nodes(project).length + " nodes";
+        $("plot").innerHTML = "";
+        $("values").replaceChildren();
+        $("csv").disabled = true;
+        $("summary").textContent = "Run analysis to calculate node voltages.";
+        const probe = $("probe"),
+          old = probe.value;
+        probe.replaceChildren();
+        const ns = nodes(project);
+        for (const n of ns) probe.add(new Option(n, n));
+        probe.value = ns.includes(old) ? old : ns.includes("VOUT") ? "VOUT" : ns[0] || "";
+        notice(message);
+        draw(fit);
+        inspect();
+        persist();
+      }
+      function restore(from, to) {
+        if (!from.length) return;
+        to.push(project);
+        project = from.pop();
+        reset("History restored.");
+      }
+      const scale = 24,
+        svg = $("sheet");
+      const symbol = {
+        R: "M-48 0H-31L-26 -10 -16 10 -6 -10 4 10 14 -10 24 10 30 0H48",
+        C: "M-48 0H-6M-6 -19V19M6 -19V19M6 0H48",
+        L: "M-48 0H-32q8 -26 16 0q8 -26 16 0q8 -26 16 0q8 -26 16 0H48",
+        V: "M0 -48V-22M0 22V48M-6 -9H6M0 -15V-3M-6 10H6",
+        I: "M0 -48V-22M0 22V48M0 -12V12L-7 5M0 12L7 5",
+      };
+      function draw(fit = false) {
+        const parts = project.parts;
+        if (!parts.length) {
+          rect = null;
+          svg.setAttribute("viewBox", "0 0 640 360");
+          svg.innerHTML = '<text x="320" y="185" text-anchor="middle">Add a component to get started</text>';
+          return;
+        }
+        if (fit || !rect) {
+          const xs = parts.map((c) => c.x * scale),
+            ys = parts.map((c) => c.y * scale);
+          const x = Math.min(...xs),
+            y = Math.min(...ys),
+            w = Math.max(...xs) - x,
+            h = Math.max(...ys) - y;
+          const width = Math.max(580, w + 260),
+            height = Math.max(320, h + 205);
+          rect = [x + w / 2 - width / 2, y + h / 2 - height / 2, width, height];
+        }
+        svg.setAttribute("viewBox", rect.join(" "));
+        let links = "",
+          devices = "",
+          pins = "";
+        const nets = new Map();
+        parts.forEach((c, i) => {
+          const x = c.x * scale,
+            y = c.y * scale,
+            vert = source(c) !== Boolean(c.rot % 2);
+          const dx = vert ? 34 : 0,
+            dy = vert ? -5 : -30;
+          devices +=
+            '<g data-index="' +
+            i +
+            '" class="device" transform="translate(' +
+            x +
+            " " +
+            y +
+            ')"><rect x="-55" y="-35" width="110" height="70" rx="8" fill="' +
+            (selection === i ? "#133248" : "transparent") +
+            '" stroke="' +
+            (selection === i ? "#3e83ac" : "none") +
+            '"/><g transform="rotate(' +
+            c.rot * 90 +
+            ')" stroke="#ffbf70" fill="none" stroke-width="2.6">' +
+            (source(c) ? '<circle r="22"/>' : "") +
+            '<path d="' +
+            symbol[c.type] +
+            '"/></g><text x="' +
+            dx +
+            '" y="' +
+            dy +
+            '" text-anchor="' +
+            (vert ? "start" : "middle") +
+            '">' +
+            c.ref +
+            '</text><text x="' +
+            dx +
+            '" y="' +
+            (vert ? 14 : 30) +
+            '" text-anchor="' +
+            (vert ? "start" : "middle") +
+            '">' +
+            c.val +
+            "</text></g>";
+          for (const e of ["a", "b"]) {
+            const p = pin(c, e),
+              px = p.x * scale,
+              py = p.y * scale,
+              n = c[e];
+            if (!nets.has(n)) nets.set(n, []);
+            nets.get(n).push([px, py, vert]);
+            pins +=
+              '<g transform="translate(' +
+              px +
+              " " +
+              py +
+              ')"><circle class="pin ' +
+              (wire && wire.i === i && wire.e === e ? "active" : "") +
+              '" data-pin="' +
+              i +
+              ":" +
+              e +
+              '" r="6"/><text class="net" pointer-events="none" x="' +
+              (vert ? -10 : 0) +
+              '" y="' +
+              (vert ? -8 : -11) +
+              '" text-anchor="' +
+              (vert ? "end" : "middle") +
+              '">' +
+              n +
+              "</text></g>";
+          }
+        });
+        for (const [name, list] of nets) {
+          if (name === "0") {
+            for (const [x, y] of list)
+              links += '<path d="M' + x + " " + y + 'v15m-12 0h24m-19 6h14m-10 6h6"/>';
+            continue;
+          }
+          const [x, y, vert] = list[0];
+          for (const [u, v] of list.slice(1))
+            links += '<path d="M' + x + " " + y + (vert ? "V" + v + "H" + u : "H" + u + "V" + v) + '"/>';
+        }
+        svg.innerHTML =
+          '<g stroke="#48d4ae" fill="none" stroke-width="2.3">' + links + "</g>" + devices + pins;
+      }
+      function inspect() {
+        const box = $("inspector"),
+          c = project.parts[selection];
+        $("ground").disabled = !wire;
+        $("cancel").disabled = !wire;
+        box.innerHTML = "<h3>INSPECTOR</h3>";
+        if (!c) {
+          box.innerHTML += "<small>Select a component to edit its properties.</small>";
+          return;
+        }
+        for (const [key, label] of [
+          ["ref", "Reference"],
+          ["val", source(c) ? "DC value" : "Value"],
+          ...(source(c) ? [["ac", "AC amplitude"]] : []),
+          ["a", "Pin 1 / + net"],
+          ["b", "Pin 2 / − net"],
+        ]) {
+          const field = document.createElement("label");
+          field.textContent = label;
+          const input = document.createElement("input");
+          input.id = "field-" + key;
+          input.value = c[key];
+          input.autocomplete = "off";
+          input.onchange = () =>
+            safe(() => {
+              let v = input.value.trim();
+              input.value = c[key];
+              if (["a", "b", "ref"].includes(key)) v = v.toUpperCase();
+              if (["a", "b"].includes(key) && v === "GND") v = "0";
+              edit((s) => (s.parts[selection][key] = v));
+            });
+          field.append(input);
+          box.append(field);
+        }
+        const buttons = document.createElement("div");
+        buttons.className = "flex";
+        buttons.innerHTML =
+          '<button id="rotate">Rotate 90°</button><button id="delete" class="danger">Delete part</button>';
+        box.append(buttons);
+        $("rotate").onclick = () => edit((s) => (s.parts[selection].rot = (c.rot + 1) % 4));
+        $("delete").onclick = () => edit((s) => s.parts.splice(selection, 1), "Component removed.");
+      }
+      function connectTo(net) {
+        const old = project.parts[wire.i][wire.e];
+
+        edit(
+          (s) => {
+            for (const c of s.parts) for (const e of ["a", "b"]) if (c[e] === old) c[e] = net;
+          },
+          "Connected to " + net + ".",
+        );
+      }
+      function point(e) {
+        return new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      }
+      svg.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        const key = e.target.dataset.pin;
+        if (key) {
+          const [id, end] = key.split(":"),
+            i = +id;
+          if (!wire) {
+            wire = { i, e: end };
+            notice("Choose the second pin or Ground.");
+            inspect();
+            draw();
+            return;
+          }
+          if (project.parts[wire.i][wire.e] === "0") {
+            wire = { i, e: end };
+            connectTo("0");
+          } else connectTo(project.parts[i][end]);
+          return;
+        }
+        const g = e.target.closest("[data-index]");
+        wire = null;
+        if (!g && rect && project.parts.length) {
+          const p = point(e);
+          drag = { pan: true, p, rect: rect.slice() };
+          svg.setPointerCapture(e.pointerId);
+          inspect();
+          draw();
+          return;
+        }
+        if (!g) {
+          selection = -1;
+          inspect();
+          draw();
+          return;
+        }
+        selection = +g.dataset.index;
+        const { x, y } = project.parts[selection];
+        drag = { i: selection, p: point(e), x, y };
+        svg.setPointerCapture(e.pointerId);
+        inspect();
+        draw();
+      };
+      svg.onpointermove = (e) => {
+        if (!drag) return;
+        const p = point(e);
+        if (drag.pan) {
+          rect[0] += drag.p.x - p.x;
+          rect[1] += drag.p.y - p.y;
+          draw();
+          return;
+        }
+        const c = project.parts[drag.i];
+        c.x = drag.x + Math.round((p.x - drag.p.x) / scale);
+        c.y = drag.y + Math.round((p.y - drag.p.y) / scale);
+        draw();
+      };
+      function endDrag(cancel) {
+        if (!drag) return;
+        if (drag.pan) {
+          if (cancel) rect = drag.rect;
+          drag = null;
+          draw();
+          return;
+        }
+        const { i, x, y } = drag,
+          c = project.parts[i],
+          to = { x: c.x, y: c.y };
+        drag = null;
+        Object.assign(c, { x, y });
+        if (!cancel && (x !== to.x || y !== to.y))
+          safe(() => edit((s) => Object.assign(s.parts[i], to), "Position updated.", false));
+        else draw();
+      }
+      svg.onpointerup = () => endDrag(false);
+      svg.onpointercancel = () => endDrag(true);
+      $("ground").onclick = () => {
+        if (wire) connectTo("0");
+      };
+      $("cancel").onclick = () => {
+        wire = null;
+        inspect();
+        draw();
+        notice("Connection canceled.");
+      };
+      for (const [t, name] of Object.entries(types)) {
+        const btn = document.createElement("button");
+        btn.innerHTML = "<b>" + t + "</b>" + name;
+        btn.id = "add-" + t;
+        btn.onclick = () =>
+          safe(() =>
+            edit((s) => {
+              check(s.parts.length < 32, "This editor supports up to 32 parts.");
+              let i = 1;
+              while (s.parts.some((c) => c.ref === t + i)) i++;
+              let n = 1;
+              while (nodes(s).includes("N" + n) || nodes(s).includes("N" + (n + 1))) n++;
+              let pos = 0,
+                x,
+                y;
+              do {
+                x = (pos % 4) * 8;
+                y = Math.floor(pos / 4) * 8;
+                pos++;
+              } while (s.parts.some((c) => Math.abs(c.x - x) < 6 && Math.abs(c.y - y) < 6));
+              selection = s.parts.length;
+              s.parts.push(part(t + i, defaults[t], "N" + n, "N" + (n + 1), x, y, 0, t === "V" ? "1" : "0"));
+            }, "Part added. Click its pins to connect or edit the net names."),
+          );
+        $("parts").append(btn);
+      }
+      $("undo").onclick = () => restore(undo, redo);
+      $("redo").onclick = () => restore(redo, undo);
+      $("fit").onclick = () => draw(true);
+      function zoom(r) {
+        if (!rect || rect[2] * r < 200 || rect[2] * r > 1e6) return;
+        rect = [
+          rect[0] + (rect[2] * (1 - r)) / 2,
+          rect[1] + (rect[3] * (1 - r)) / 2,
+          rect[2] * r,
+          rect[3] * r,
+        ];
+        draw();
+      }
+      $("plus").onclick = () => zoom(0.8);
+      $("minus").onclick = () => zoom(1.25);
+      $("title").onchange = () => edit((s) => (s.title = $("title").value.trim() || "Untitled"));
+      $("new").onclick = () =>
+        edit((s) => {
+          s.title = "Untitled";
+          s.parts = [];
+        }, "New project. Undo restores the previous one.");
+      $("build").onclick = () =>
+        safe(() => {
+          const k = $("template").value;
+          edit((s) => Object.assign(s, template(k, +$("goal").value)), "Circuit loaded.");
+          $("mode").value = k === "divider" ? "dc" : "ac";
+          setMode();
+          run();
+        });
+      $("optimize").onclick = () =>
+        safe(() => {
+          const r = project.parts.find((c) => c.type === "R"),
+            c = project.parts.find((c) => c.type === "C"),
+            v = project.parts.find((c) => c.type === "V");
+          check(
+            project.parts.length === 3 &&
+              r &&
+              c &&
+              v &&
+              [r, c, v].every((p) => p.a !== p.b) &&
+              nodes(project).length === 2 &&
+              [v.a, v.b].includes("0") &&
+              [...nodes(project), "0"].every(
+                (n) => project.parts.filter((p) => [p.a, p.b].includes(n)).length === 2,
+              ),
+            "Optimization needs one RC filter with a grounded voltage source.",
+          );
+          const [rv, cv] = pairs(+$("goal").value);
+          edit(
+            (s) => {
+              s.parts.find((p) => p.type === "R").val = rv;
+              s.parts.find((p) => p.type === "C").val = cv;
+            },
+            "Optimized E12 pair · cutoff " + format(1 / (2 * Math.PI * value(rv) * value(cv))) + " Hz",
+          );
+          $("mode").value = "ac";
+          setMode();
+          run();
+          notice(
+            "E12 cutoff " +
+              format(1 / (2 * Math.PI * value(rv) * value(cv))) +
+              " Hz · " +
+              format((1 / (2 * Math.PI * value(rv) * value(cv) * +$("goal").value) - 1) * 100) +
+              "% from target.",
+          );
+        });
+      function download(filename, text) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+      $("save").onclick = () =>
+        safe(() => {
+          download(
+            (project.title.replace(/[^\w-]/g, "_") || "circuit") + ".cforge",
+            JSON.stringify(exportProject(project), null, 2),
+          );
+          notice("Project exported. Open the .cforge file here or in CircuitCraft desktop.");
+        });
+      $("spice").onclick = () => safe(() => download("circuit.cir", netlist(project)));
+      $("bom").onclick = () =>
+        download(
+          "parts.csv",
+          [
+            "Reference,Type,Value,AC amplitude",
+            ...project.parts.map((c) => [c.ref, types[c.type], c.val, c.ac].join(",")),
+          ].join("\n"),
+        );
+      $("open").onclick = () => $("file").click();
+      $("file").onchange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          check(file.size < 2000000, "Maximum file size is 2 MB");
+          const text = await file.text(),
+            s = /\.(cir|sp)$/i.test(file.name) ? importSpice(text) : importProject(JSON.parse(text));
+          if (
+            !confirm(
+              "Import the schematic as a new project? Wires become net labels. Only DC and AC source values are imported. Pulse timing, PCB layout, footprints, notes and routing are omitted. Keep the original file.",
+            )
+          )
+            return;
+          edit(
+            (p) => Object.assign(p, s),
+            "Schematic imported. Save as a new file to preserve the original board.",
+          );
+        } catch (err) {
+          notice(err.message, true);
+        }
+      };
+      function setMode() {
+        const m = $("mode").value;
+        $("freq").hidden = m !== "ac";
+        $("time").hidden = m !== "step";
+        $("probe").hidden = m === "dc";
+        $("heading").textContent = {
+          dc: "DC node voltages",
+          ac: "AC magnitude · dBV",
+          step: "Step response · V",
+        }[m];
+        results = null;
+        $("csv").disabled = true;
+        $("plot").innerHTML = "";
+        $("values").replaceChildren();
+        $("summary").textContent = "Run analysis to calculate node voltages.";
+      }
+      function plot() {
+        if (!results) return;
+        const { mode, names, rows } = results;
+        $("values").replaceChildren();
+        $("plot").hidden = mode === "dc";
+        if (mode === "dc") {
+          names.forEach((name, i) => {
+            const node = document.createElement("div"),
+              label = document.createElement("small");
+            label.textContent = name;
+            node.append(label, format(rows[0][i + 1]) + " V");
+            $("values").append(node);
+          });
+          $("summary").textContent = "Solved " + names.length + " node voltages relative to ground.";
+          return;
+        }
+        const idx = names.indexOf($("probe").value) + 1,
+          vals = rows.map((r) => r[idx]);
+        const lo = Math.min(...vals),
+          hi = Math.max(...vals),
+          pad = Math.max((hi - lo) * 0.08, 0.00001);
+        const top = hi + pad,
+          bottom = lo - pad;
+        const x = (i) => 84 + (770 * i) / (rows.length - 1),
+          y = (v) => 15 + (165 * (top - v)) / (top - bottom);
+        let grid = "";
+        for (let i = 0; i <= 4; i++) {
+          const n = Math.round((i * (rows.length - 1)) / 4),
+            v = top - ((top - bottom) * i) / 4;
+          grid +=
+            '<path stroke="#304050" d="M84 ' +
+            y(v) +
+            "H854 M" +
+            x(n) +
+            ' 15V180"/><text x="74" text-anchor="end" y="' +
+            (y(v) + 4) +
+            '">' +
+            format(v) +
+            '</text><text x="' +
+            x(n) +
+            '" text-anchor="middle" y="205">' +
+            format(rows[n][0]) +
+            "</text>";
+        }
+        const d = vals.map((v, i) => (i ? "L" : "M") + x(i) + " " + y(v)).join(" ");
+        $("plot").innerHTML = grid + '<path d="' + d + '" stroke="#56e7bc" fill="none" stroke-width="2.8"/>';
+        const unit = mode === "ac" ? "dBV" : "V";
+        $("summary").textContent =
+          rows.length +
+          " samples · " +
+          (mode === "ac" ? "Frequency (Hz, log)" : "Time (ms)") +
+          " · " +
+          format(lo) +
+          " to " +
+          format(hi) +
+          " " +
+          unit;
+        if (mode === "step") $("summary").textContent += " · Final " + format(vals.at(-1)) + " V";
+      }
+      function run() {
+        setMode();
+        results = analysis(
+          project,
+          $("mode").value,
+          +$("start").value,
+          +$("stop").value,
+          +$("duration").value,
+        );
+        plot();
+        $("csv").disabled = false;
+        notice("Analysis complete. Pin labels define connections. Crossings do not join nets.");
+      }
+      $("mode").onchange = setMode;
+      $("probe").onchange = plot;
+      for (const k of ["start", "stop", "duration"]) $(k).oninput = setMode;
+      $("run").onclick = () => safe(run);
+      $("csv").onclick = () => {
+        if (!results) return;
+        const { mode, names, rows } = results;
+        download(
+          "analysis.csv",
+          [
+            [
+              mode === "ac" ? "frequency_Hz" : mode === "step" ? "time_ms" : "index",
+              ...names.map((n) => n + (mode === "ac" ? "_dBV" : "_V")),
+            ],
+            ...rows,
+          ]
+            .map((r) => r.join(","))
+            .join("\n"),
+        );
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("input,select")) return;
+        if (e.key === "Escape") $("cancel").click();
+        if (e.key === "Delete" && $("delete")) $("delete").click();
+        if (e.ctrlKey || e.metaKey) {
+          const cmd = { s: "save", z: e.shiftKey ? "redo" : "undo", y: "redo", o: "open" }[
+            e.key.toLowerCase()
+          ];
+          if (cmd) {
+            e.preventDefault();
+            $(cmd).click();
+          }
+        }
+      });
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) project = validate(JSON.parse(raw));
+      } catch {}
+      reset("Click a part to edit it.");
+      setMode();
+      if (project.parts.length) safe(run);
+    </script>
+  </body>
+</html>

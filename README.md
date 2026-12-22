@@ -6,7 +6,7 @@
 
 CircuitCraft is a free, open-source desktop circuit design tool with a native Rust interface. It brings schematic editing, SPICE simulation and a two-layer PCB workflow into one application.
 
-**[Download Windows (latest release)](https://github.com/Berserk-hub150/CircuitCraft/releases/latest)** · [Release notes and SHA256 checksums](https://github.com/Berserk-hub150/CircuitCraft/releases) · [First circuit walkthrough](docs/FIRST_CIRCUIT.md) · [Italian quick start](LEGGIMI.md)
+**[Download Windows (latest release)](https://github.com/Berserk-hub150/CircuitCraft/releases/latest)** · [Release notes and SHA256 checksums](https://github.com/Berserk-hub150/CircuitCraft/releases) · [First circuit walkthrough](docs/FIRST_CIRCUIT.md) · [Quick start](LEGGIMI.md)
 
 **MIT-licensed CircuitCraft code · Offline desktop workflow · No account required**
 
@@ -18,13 +18,13 @@ CircuitCraft is a free, open-source desktop circuit design tool with a native Ru
 |---|---|
 | ![ngspice waveform view](docs/waveforms.png) | ![Interactive PCB 3D review with approximate component bodies](docs/pcb-3d.png) |
 
-## Design assistant preview
+## Design assistant and web editor
 
-[Try the RC filter lab](demo/CircuitCraft.html) · [Desktop, CLI and MCP setup](docs/DESIGN_ASSISTANT.md)
+[Download the web editor](web/CircuitCraft.html) · [Desktop, CLI and MCP setup](docs/DESIGN_ASSISTANT.md)
 
-Download the standalone HTML and open it in a browser. Tune an RC filter, see the gain curve and save a .cforge project. The browser uses ideal equations.
+Download the standalone HTML and open it locally. Build linear circuits from a blank schematic, wire components and run DC, AC or step analysis. Save .cforge projects, export SPICE, BOM and CSV, or open a schematic in the desktop editor for ngspice and PCB work.
 
-Build from source for offline English and Italian prompts, E12 optimization with ngspice verification, optional model chat, repair previews, 48 part presets and KiCad footprint pad exchange. The stdio MCP server can generate, simulate, route and return a draft project. These features are newer than the 0.3.1 Windows ZIP.
+Build from source for offline English prompts, E12 optimization with ngspice verification, optional model chat, repair previews, 48 part presets and KiCad footprint pad exchange. The stdio MCP server can generate, simulate, route and return a draft project. These features are newer than the 0.3.1 Windows ZIP.
 
 ## Start on Windows
 
