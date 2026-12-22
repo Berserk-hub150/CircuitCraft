@@ -1,3 +1,4 @@
+mod mcp;
 use circuitcraft_core::*;
 use std::{
     collections::HashMap,
@@ -42,7 +43,7 @@ fn export(s: &Sheet, dir: &Path) -> Result<(), String> {
 fn run() -> Result<(), String> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     if args.is_empty() || args[0] == "--help" {
-        println!("CircuitCraft CLI\nexamples DIRECTORY\nexport PROJECT DIRECTORY\nvalidate PROJECT\nautoroute PROJECT OUTPUT.cforge [--grid 0.5 --width 0.3]\npcb3d PROJECT OUTPUT.obj\ncheck-engine REPORT [--engine PATH]\nsimulate PROJECT op|linear|ac|tran|dc|noise OUTPUT.csv [--engine PATH --start VALUE --stop VALUE --step VALUE --points N --source V1 --output VOUT --uic --measurements REPORT.csv]\nsweep PROJECT op|ac|tran|dc|noise OUTPUT.csv --component R1 --values 500,1k,2k [--measurements REPORT.csv]\nSignal math: --math-a SIGNAL --math-b SIGNAL --math-op ratio|difference|product");
+        println!("CircuitCraft CLI\nmcp\ndesign PROMPT OUTPUT.cforge [--engine PATH]\nrepair PROJECT OUTPUT.cforge\nexamples DIRECTORY\nexport PROJECT DIRECTORY\nvalidate PROJECT\nautoroute PROJECT OUTPUT.cforge [--grid 0.5 --width 0.3]\npcb3d PROJECT OUTPUT.obj\ncheck-engine REPORT [--engine PATH]\nsimulate PROJECT op|linear|ac|tran|dc|noise OUTPUT.csv [--engine PATH --start VALUE --stop VALUE --step VALUE --points N --source V1 --output VOUT --uic --measurements REPORT.csv]\nsweep PROJECT op|ac|tran|dc|noise OUTPUT.csv --component R1 --values 500,1k,2k [--measurements REPORT.csv]\nSignal math: --math-a SIGNAL --math-b SIGNAL --math-op ratio|difference|product");
         return Ok(());
     }
     let arg = |i| {
@@ -94,9 +95,28 @@ fn run() -> Result<(), String> {
         println!("{report}");
         return Ok(());
     }
+    if args[0] == "mcp" {
+        return mcp::serve();
+    }
+    if args[0] == "design" {
+        let s = design::design(&arg(1)?)?;
+        write(Path::new(&arg(2)?), s.to_json()?)?;
+        println!("{}", s.notes);
+        println!("{}", design::verify(&s, &engine)?);
+        return Ok(());
+    }
     let project = arg(1)?;
     let mut s = Sheet::from_json(&fs::read_to_string(&project).map_err(|e| e.to_string())?)?;
     match args[0].as_str() {
+        "repair" => {
+            for change in design::repair(&mut s)? {
+                println!("{change}");
+            }
+            write(Path::new(&arg(2)?), s.to_json()?)?;
+            for issue in connect(&s).issues {
+                println!("{}", issue.message);
+            }
+        }
         "export" => export(&s, Path::new(&arg(2)?))?,
         "autoroute" => {
             let o = RouteOptions {

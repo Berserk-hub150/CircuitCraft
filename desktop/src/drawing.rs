@@ -347,7 +347,7 @@ impl App {
                         id: 0,
                         kind,
                         reference: format!("{}?", kind.prefix()),
-                        value: kind.default_value().into(),
+                        value: self.assistant.preset.unwrap_or(kind.default_value()).into(),
                         at,
                         rotation: self.rotation,
                         params: String::new(),
@@ -393,6 +393,9 @@ impl App {
                     Tool::Place(kind) => {
                         self.checkpoint();
                         let id = self.sheet.add(kind, at);
+                        if let Some(value) = self.assistant.preset {
+                            self.sheet.components.last_mut().unwrap().value = value.into();
+                        }
                         self.sheet
                             .components
                             .iter_mut()

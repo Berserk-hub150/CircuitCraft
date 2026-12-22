@@ -17,3 +17,5 @@ pub use model::*;
 pub use net::*;
 pub use spice::*;
 pub use sweep::*;
+pub mod design;
+mod kicad;

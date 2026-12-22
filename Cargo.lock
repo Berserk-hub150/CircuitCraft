@@ -296,6 +296,7 @@ version = "0.3.1"
 dependencies = [
  "circuitcraft-core",
  "eframe",
+ "serde_json",
  "windows-sys 0.59.0",
 ]
 
@@ -304,6 +305,7 @@ name = "circuitcraft-cli"
 version = "0.3.1"
 dependencies = [
  "circuitcraft-core",
+ "serde_json",
 ]
 
 [[package]]
