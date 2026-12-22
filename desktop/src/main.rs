@@ -1,5 +1,6 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod advanced;
+mod assistant;
 mod drawing;
 mod engineering;
 mod files;
@@ -71,6 +72,8 @@ enum FileAction {
     SweepCSV,
     Placement,
     BoardSVG,
+    ImportKicad,
+    ExportKicad,
     ImportFootprint,
     ExportFootprint,
     ImportSheet,
@@ -89,6 +92,7 @@ impl FileAction {
             Self::SweepCSV => "Full sweep data",
             Self::Placement => "Footprint placement",
             Self::BoardSVG => "PCB review drawing",
+            Self::ImportKicad | Self::ExportKicad => "KiCad footprint (pad geometry only)",
             Self::ImportFootprint | Self::ExportFootprint => "Custom footprint",
             Self::ImportSheet => "Import hierarchical page",
             Self::BoardOBJ => "PCB 3D review mesh",
@@ -103,6 +107,7 @@ impl FileAction {
             Self::Fabrication => "fab",
             Self::Measurements | Self::SweepCSV | Self::Placement => "csv",
             Self::BoardSVG => "svg",
+            Self::ImportKicad | Self::ExportKicad => "kicad_mod",
             Self::ImportFootprint | Self::ExportFootprint => "json",
             Self::ImportSheet => "cforge",
             Self::BoardOBJ => "obj",
@@ -111,7 +116,11 @@ impl FileAction {
     fn save(self) -> bool {
         !matches!(
             self,
-            Self::Open | Self::Import | Self::ImportFootprint | Self::ImportSheet
+            Self::Open
+                | Self::Import
+                | Self::ImportFootprint
+                | Self::ImportKicad
+                | Self::ImportSheet
         )
     }
 }
@@ -138,6 +147,7 @@ impl Camera {
     }
 }
 struct App {
+    assistant: assistant::Assistant,
     sheet: Sheet,
     parents: Vec<(Sheet, usize)>,
     engineering: engineering::Engineering,
@@ -209,6 +219,7 @@ struct App {
 impl Default for App {
     fn default() -> Self {
         Self {
+            assistant: Default::default(),
             sheet: Sheet::rc(),
             parents: vec![],
             engineering: engineering::Engineering::default(),
@@ -321,6 +332,7 @@ impl App {
         }
     }
     fn set_tool(&mut self, t: Tool) {
+        self.assistant.preset = None;
         self.tool = t;
         self.wire_start = None;
         self.route_start = None;
@@ -718,15 +730,21 @@ impl App {
                 fs::write(p, self.sheet.board.svg()?).map_err(|e| e.to_string())?;
                 Ok("PCB review SVG exported.".into())
             }
-            FileAction::ImportFootprint | FileAction::ExportFootprint => {
+            FileAction::ImportKicad
+            | FileAction::ExportKicad
+            | FileAction::ImportFootprint
+            | FileAction::ExportFootprint => {
                 let id = match self.selected {
                     Some(Selection::Component(id)) => id,
                     _ => return Err("Select a schematic component first.".into()),
                 };
-                if matches!(a, FileAction::ImportFootprint) {
-                    let def = FootprintDefinition::from_json(
-                        &fs::read_to_string(p).map_err(|e| e.to_string())?,
-                    )?;
+                if matches!(a, FileAction::ImportFootprint | FileAction::ImportKicad) {
+                    let raw = fs::read_to_string(p).map_err(|e| e.to_string())?;
+                    let def = if matches!(a, FileAction::ImportKicad) {
+                        FootprintDefinition::from_kicad(&raw)?
+                    } else {
+                        FootprintDefinition::from_json(&raw)?
+                    };
                     let c = self
                         .sheet
                         .components
@@ -754,6 +772,10 @@ impl App {
                         .find(|c| c.id == id)
                         .ok_or("Component missing")?;
                     let f = component_footprint(c);
+                    if matches!(a, FileAction::ExportKicad) {
+                        fs::write(p, f.to_kicad()?).map_err(|e| e.to_string())?;
+                        return Ok("KiCad pad geometry exported.".into());
+                    }
                     fs::write(p, f.to_json()?).map_err(|e| e.to_string())?;
                     Ok("Reusable footprint JSON exported.".into())
                 }
@@ -900,6 +922,11 @@ impl App {
                                 FileAction::ImportFootprint,
                                 "Import footprint for selected part…",
                             ),
+                            (
+                                FileAction::ImportKicad,
+                                "Import KiCad pads for selected part…",
+                            ),
+                            (FileAction::ExportKicad, "Export selected pads to KiCad…"),
                             (FileAction::ExportFootprint, "Export selected footprint…"),
                         ] {
                             if ui.button(s).clicked() {
@@ -1034,6 +1061,7 @@ impl App {
     }
     fn left(&mut self, ctx: &egui::Context) {
         egui::SidePanel::left("library").default_width(230.).resizable(true).width_range(190. ..=330.).frame(egui::Frame::new().fill(PANEL).inner_margin(14)).show(ctx,|ui|{
+ if ui.button("Design assistant · AI").clicked(){self.assistant.open=true;}
  ui.label(RichText::new("PROJECT").strong().size(10.).color(MUTED));let before=self.sheet.clone();
  if ui.add(egui::TextEdit::singleline(&mut self.sheet.title).desired_width(f32::INFINITY)).changed(){self.history.record(&self.project_with(&before));self.dirty=true;}
  ui.label(RichText::new(format!("{} parts · {} wires",self.sheet.components.len(),self.sheet.wires.len())).size(11.).color(MUTED));
@@ -1054,7 +1082,7 @@ impl App {
  if self.tool==Tool::Label{ui.text_edit_singleline(&mut self.label_name);}
  ui.add_space(10.);ui.separator();ui.label(RichText::new("COMPONENTS · choose, then place").size(11.).strong().color(MUTED));
  ui.add(egui::TextEdit::singleline(&mut self.library_search).hint_text("Search components…"));let filter=self.library_search.to_lowercase();
- egui::ScrollArea::vertical().max_height((ui.available_height()-80.).max(40.)).show(ui,|ui|{for k in Kind::ALL{if !filter.is_empty()&&!k.name().to_lowercase().contains(&filter){continue;}ui.horizontal(|ui|{ui.label(RichText::new(format!("{:>2}",k.prefix())).monospace().color(GREEN));if ui.selectable_label(self.tool==Tool::Place(k),k.name()).clicked(){self.set_tool(Tool::Place(k));}});}});
+ egui::ScrollArea::vertical().max_height((ui.available_height()-80.).max(40.)).show(ui,|ui|{self.component_presets(ui,&filter);for k in Kind::ALL{if !filter.is_empty()&&!k.name().to_lowercase().contains(&filter){continue;}ui.horizontal(|ui|{ui.label(RichText::new(format!("{:>2}",k.prefix())).monospace().color(GREEN));if ui.selectable_label(self.tool==Tool::Place(k),k.name()).clicked(){self.set_tool(Tool::Place(k));}});}});
  ui.separator();ui.label(RichText::new("R rotates · Esc ends wire\nMiddle drag pans · Wheel zooms\nHome fits the circuit").size(11.).color(MUTED));
  }}});
     }
@@ -1745,6 +1773,7 @@ impl eframe::App for App {
         self.right(ctx);
         self.center(ctx);
         self.dialogs(ctx);
+        self.assistant_window(ctx);
     }
 }
 fn main() -> eframe::Result<()> {

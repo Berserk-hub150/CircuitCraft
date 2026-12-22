@@ -18,6 +18,14 @@ CircuitCraft is a free, open-source desktop circuit design tool with a native Ru
 |---|---|
 | ![ngspice waveform view](docs/waveforms.png) | ![Interactive PCB 3D review with approximate component bodies](docs/pcb-3d.png) |
 
+## Design assistant preview
+
+[Try the RC filter lab](demo/CircuitCraft.html) · [Desktop, CLI and MCP setup](docs/DESIGN_ASSISTANT.md)
+
+Download the standalone HTML and open it in a browser. Tune an RC filter, see the gain curve and save a .cforge project. The browser uses ideal equations.
+
+Build from source for offline English and Italian prompts, E12 optimization with ngspice verification, optional model chat, repair previews, 48 part presets and KiCad footprint pad exchange. The stdio MCP server can generate, simulate, route and return a draft project. These features are newer than the 0.3.1 Windows ZIP.
+
 ## Start on Windows
 
 1. **[Download the current Windows ZIP from Releases](https://github.com/Berserk-hub150/CircuitCraft/releases/latest)** and extract **all** files and subfolders.
