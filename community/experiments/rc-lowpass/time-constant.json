@@ -1,0 +1,6 @@
+{
+  "circuit": "rc-lowpass",
+  "question": "What is the time constant of the original low-pass filter?",
+  "prediction": "The time constant is 1 ms.",
+  "explanation": "Multiply 1000 ohms by 0.000001 farads. With an ideal source and no output load, the result is 0.001 seconds."
+}

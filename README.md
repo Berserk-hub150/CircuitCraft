@@ -10,6 +10,10 @@ CircuitCraft is a free, open-source desktop circuit design tool with a native Ru
 
 **MIT-licensed CircuitCraft code · Offline desktop workflow · No account required**
 
+[Explore five circuits](community/GALLERY.md) · [Explain a circuit](community/README.md) · [Contributors](https://github.com/Berserk-hub150/skillhawk/blob/main/community/DASHBOARD.md#contributors)
+
+[![Available tasks](https://img.shields.io/github/issues-search/Berserk-hub150/CircuitCraft?query=is%3Aissue%20is%3Aopen%20label%3Amicro-contribution%20-label%3A%22in%20review%22%20no%3Aassignee&label=available%20tasks)](https://github.com/Berserk-hub150/CircuitCraft/issues?q=is%3Aissue+is%3Aopen+label%3Amicro-contribution+-label%3A%22in+review%22+no%3Aassignee) [![GitHub stars](https://img.shields.io/github/stars/Berserk-hub150/CircuitCraft?style=social)](https://github.com/Berserk-hub150/CircuitCraft)
+
 ![CircuitCraft animated tour: schematic editing, ngspice simulation, PCB routing and 3D review](docs/media/CircuitCraft-Demo.gif)
 
 ![CircuitCraft schematic editor showing an example circuit](docs/schematic.png)
