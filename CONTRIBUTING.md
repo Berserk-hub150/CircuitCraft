@@ -1,5 +1,7 @@
 # Contributing
 
+**[Explain a circuit](community/README.md)** · [Find an unassigned task](https://github.com/Berserk-hub150/CircuitCraft/issues?q=is%3Aissue+is%3Aopen+label%3Amicro-contribution+-label%3A%22in+review%22+no%3Aassignee)
+
 Use Rust 1.88 or later. Install ngspice to exercise numerical tests.
 
 ```sh
