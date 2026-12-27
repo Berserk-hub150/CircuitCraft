@@ -39,7 +39,7 @@ fn request(url: &str, model: &str, turns: &[(String, String)]) -> Result<String,
         return Err("Use HTTPS or a loopback HTTP endpoint with port".into());
     }
     let mut messages = vec![
-        json!({"role":"system","content":"Answer circuit questions concisely. For a supported design request output ONLY one line: DESIGN low-pass 1 kHz, DESIGN high-pass 5 kHz, DESIGN divider 5 V to 3.3 V or DESIGN half-wave rectifier. Adapt numbers. Only first-order unloaded RC, two-resistor unloaded divider, fixed 50 Hz half-wave example. Explain unsupported requests instead. Never claim to run tools."}),
+        json!({"role":"system","content":"Respond only in English. Answer circuit questions concisely. For a supported design request output ONLY one line: DESIGN low-pass 1 kHz, DESIGN high-pass 5 kHz, DESIGN divider 5 V to 3.3 V or DESIGN half-wave rectifier. Adapt numbers. Only first-order unloaded RC, two-resistor unloaded divider, fixed 50 Hz half-wave example. Explain unsupported requests instead. Never claim to run tools."}),
     ];
     for (role, text) in turns.iter().skip(turns.len().saturating_sub(9)) {
         messages.push(json!({"role":role,"content":text}));
@@ -217,7 +217,7 @@ impl App {
             if a.online{
                 ui.label(format!("Send this chat to {}. No project attached.",endpoint()));
                 ui.add(egui::TextEdit::singleline(&mut a.model).hint_text("Model ID"));
-            }else{ui.label("Try “passa basso 1 kHz”, “high-pass 500 Hz”, “divider 5 V to 3.3 V” or “half-wave rectifier”.");}
+            }else{ui.label("Try “low-pass 1 kHz”, “high-pass 500 Hz”, “divider 5 V to 3.3 V” or “half-wave rectifier”.");}
             egui::ScrollArea::vertical().max_height(240.).stick_to_bottom(true).show(ui,|ui|{
                 for (role,msg) in &a.log{ui.colored_label(if role=="user"{BLUE}else{GREEN},role);ui.label(msg);}
             });
@@ -301,7 +301,7 @@ mod tests {
             reader.read_exact(&mut bytes).unwrap();
             let body: Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(body["model"], "mock");
-            assert_eq!(body["messages"][1]["content"], "filtro");
+            assert_eq!(body["messages"][1]["content"], "filter");
             let reply =
                 json!({"choices":[{"message":{"content":"DESIGN high-pass 500 Hz"}}]}).to_string();
             write!(
@@ -311,7 +311,7 @@ mod tests {
             )
             .unwrap();
         });
-        let reply = request(&url, "mock", &[("user".into(), "filtro".into())]).unwrap();
+        let reply = request(&url, "mock", &[("user".into(), "filter".into())]).unwrap();
         assert_eq!(reply, "DESIGN high-pass 500 Hz");
         job.join().unwrap();
     }

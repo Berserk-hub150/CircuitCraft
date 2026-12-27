@@ -1,53 +1,38 @@
-# CircuitCraft — avvio rapido
-1. Estrai **tutto** lo ZIP.
-2. Apri **Start-CircuitCraft.bat**, oppure **windows/circuitcraft.exe**.
-3. Il filtro RC è già disegnato: premi **F5** per vederne la risposta in frequenza.
-4. In **Examples** trovi anche partitore e raddrizzatore.
-5. In **PCB layout** trovi le schede dei tre esempi già collegate.
+# CircuitCraft quick start
 
-## Disegnare
-- **File → New empty schematic**.
-- Scegli un componente a sinistra e posalo sulla griglia.
-- **R** ruota; seleziona il componente per cambiare valore, modello, parametri e footprint.
-- **W** collega i terminali; **Esc** termina il filo.
-- **G** aggiunge ground. **J** collega un incrocio. **L** assegna un nome alla rete.
-- Scegli l'analisi e premi **Run**. **Linear DC** usa il solver Rust per circuiti lineari.
-- Salva con **Ctrl+S**. **Ctrl+Z / Ctrl+Y** annullano e ripristinano.
-- Ruotare o spostare un componente già collegato richiede di aggiornare i fili.
+Extract the entire Windows ZIP and open **windows/circuitcraft.exe**. If your package includes **Start-CircuitCraft.bat**, you can also use that launcher. Keep the ngspice engine alongside the application. Press **F5** for the frequency response of the initial RC filter. **Examples** includes a divider and a rectifier.
 
-## Scheda PCB
-- **Synchronize from schematic** aggiorna footprint e reti.
-- **Route** disegna piste. Partendo da un pad, seleziona automaticamente la sua rete.
-- Usa **Top / Bottom** e **Via** per i due strati.
-- **Run design rule check** mostra corti, problemi di distanza e collegamenti mancanti.
-- **File → Export Gerber + drills** crea i file dentro la cartella di destinazione.
-- I footprint sono generici: controlla dimensioni e numeri dei pin sul datasheet reale prima di produrre una scheda.
+For the standalone linear circuit editor, open **CircuitCraft.html** from the Windows build or the [web directory](web/CircuitCraft.html). Download the file first. Use **New** for an empty project. Add components, select two terminals to connect them and ground a pin with **Ground pin**. Use **Save .cforge** for a durable copy. Open the saved file in the desktop app for ngspice verification and PCB layout.
 
-## Modelli e dati
-- **SPICE** permette di aggiungere modelli, parametri e subcircuiti.
-- Importare una netlist non ricostruisce lo schema grafico. Il selettore indica quale sorgente viene simulata.
-- Usa **Include base directory** per i file modello con percorsi relativi.
-- **BOM** mostra la distinta; il menu File esporta CSV, SPICE, SVG e Gerber.
-- Le impostazioni di analisi appartengono alla sessione; geometria, modelli, netlist, percorso degli include e note sono salvati.
+## Desktop schematic
 
-Il pacchetto Windows include ngspice 47 e i sorgenti Rust: puoi lavorare offline.
-È una prima versione con una libreria limitata. Restano da sviluppare copper pour, push/shove, modelli 3D del produttore/STEP, importazione nativa KiCad/Altium e simulazione di microcontrollori. Autorouter, pagine gerarchiche e vista PCB 3D sono implementati nella versione 0.3 con i limiti documentati.
+- Choose **File → New empty schematic**. Select a component and place it on the grid.
+- **R** rotates a component. Select a part to edit its value, model, parameters and footprint.
+- **W** draws wires and **Esc** finishes wiring. Use **G** for ground, **J** for a junction and **L** for a net label.
+- Reconnect wires after moving or rotating a symbol.
+- Select an analysis and press **Run**. Linear DC uses the built-in Rust solver.
+- **Ctrl+S** saves. **Ctrl+Z** and **Ctrl+Y** undo and redo changes.
+- See [Design assistant](docs/DESIGN_ASSISTANT.md) for generation, repair, chat and MCP.
 
-Per verificare automaticamente il motore sul tuo Windows:
-```powershell
-.\scripts\Test-Windows-Engine.ps1
-```
+## PCB workflow
 
-## Novità 0.2
-- **Waveforms → Component parameter sweep**: abilita lo sweep, scegli R1, scrivi `500,1k,2k` e premi Run.
-- **Noise spectrum**: scegli VOUT e V1 per il rumore.
-- **Signal math / gain**: calcola differenza, rapporto o prodotto tra segnali.
-- **Custom footprint / pad editor**: seleziona un componente nello schema e modifica i pad; poi sincronizza il PCB.
-- Il menu File esporta misure, sweep, coordinate di piazzamento e SVG PCB.
-- Le istruzioni dettagliate e le definizioni delle misure sono in `docs/ADVANCED_FEATURES.md`.
+1. Choose **Synchronize from schematic** to update footprints and nets.
+2. Start a route at a pad to select its net. Choose **Top**, **Bottom** or **Via**.
+3. **Run design rule check** reports shorts, clearance issues and missing connections.
+4. **Route unrouted connections** uses a two-layer autorouter with optional vias. Cancel the router to stop or undo to restore the previous routing.
+5. In **PCB 3D**, drag to orbit, scroll to zoom and middle-drag to pan. Select Top, Bottom or Isometric. Export OBJ for review in millimetres. Component bodies are approximate.
+6. **File → Export Gerber + drills** writes fabrication files. Check dimensions and pin assignments against the actual datasheet before production.
 
-## Novità 0.3
-- **PCB layout → Route unrouted connections**: autorouter su due strati, con vias opzionali. Prima sincronizza e correggi gli errori DRC. **Cancel router** annulla; **Ctrl+Z** ripristina il routing precedente.
-- **Examples → Hierarchical divider**: esempio multischema. In **HIERARCHICAL PAGES** crea/importa pagine, apri i figli e collega le etichette tramite **Add port binding** nel padre. Salvataggio e simulazione includono tutto il progetto.
-- **PCB 3D**: trascina per ruotare, rotella per zoom, pulsante centrale per spostare. **Top / Bottom / Isometric** cambiano vista. **Export 3D OBJ** esporta la geometria in millimetri. I corpi dei componenti sono approssimati.
-- Dettagli in `docs/ENGINEERING_WORKFLOWS.md`. Le aggiunte richiedono il pacchetto 0.3; il vecchio ZIP 0.2 non le contiene.
+## Models and analysis
+
+Use the SPICE workspace for model cards, parameters, subcircuits and include directories. Importing a netlist keeps the source as text. Check the source selector before running. The project saves geometry, models, the netlist, include path and notes. Analysis settings belong to the session.
+
+- Under **Waveforms → Component parameter sweep**, choose R1, enter `500,1k,2k` and run the sweep.
+- Use VOUT and V1 for noise analysis. Signal math supports differences, ratios and products.
+- Edit custom pads on the selected schematic component and synchronize the PCB again.
+- Export BOM, measurements, sweep data, placement coordinates, SPICE and SVG from the File menu.
+- Try **Examples → Hierarchical divider**. In the parent page, use **Add port binding** to map a child label to a parent net. Save and simulate the whole hierarchy.
+
+See [Advanced features](docs/ADVANCED_FEATURES.md) and [Engineering workflows](docs/ENGINEERING_WORKFLOWS.md) for details. To test the packaged Windows engine from a source checkout, run `.\scripts\Test-Windows-Engine.ps1` in PowerShell.
+
+The library uses generic parts. Copper pours, push-and-shove routing, manufacturer STEP models, full KiCad and Altium project exchange and MCU co-simulation are outside the current scope.

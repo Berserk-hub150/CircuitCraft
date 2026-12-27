@@ -6,4 +6,5 @@ try {
     New-Item -ItemType Directory -Force windows | Out-Null
     Copy-Item target/dist/circuitcraft.exe windows/
     Copy-Item target/dist/circuitcraft-cli.exe windows/
+    Copy-Item web/CircuitCraft.html windows/
 } finally { Pop-Location }
