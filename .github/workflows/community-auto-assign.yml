@@ -23,7 +23,7 @@ jobs:
           ref: main
           persist-credentials: false
       - run: node --test .github/community/test.cjs
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const engine = require('./.github/community/engine.cjs');
